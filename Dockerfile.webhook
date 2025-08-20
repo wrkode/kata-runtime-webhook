@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+# Create non-root user
+RUN useradd --create-home --shell /bin/bash webhook
+
+# Set working directory
+WORKDIR /app
+
+# Copy the webhook script
+COPY kata-runtime-webhook.py .
+
+# Make the script executable
+RUN chmod +x kata-runtime-webhook.py
+
+# Create directories for certificates
+RUN mkdir -p /etc/certs && chown webhook:webhook /etc/certs
+
+# Switch to non-root user
+USER webhook
+
+# Expose the webhook port
+EXPOSE 8443
+
+# Run the webhook server
+CMD ["python3", "kata-runtime-webhook.py", "--cert-file", "/etc/certs/tls.crt", "--key-file", "/etc/certs/tls.key"]
